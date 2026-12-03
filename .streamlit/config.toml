@@ -1,0 +1,11 @@
+[client]
+toolbarMode = "minimal"
+
+# Light palette inspired by PurityProp (warm cream, ink text, muted blue).
+[theme]
+base = "light"
+primaryColor = "#3B5BA5"
+backgroundColor = "#F7F4EE"
+secondaryBackgroundColor = "#EFEAE2"
+textColor = "#1F1F1F"
+font = "serif"
