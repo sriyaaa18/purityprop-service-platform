@@ -24,6 +24,8 @@ pages = {
         st.Page("pages/match.py", title=t("nav.match")),
         st.Page("pages/request.py", title=t("nav.request")),
         st.Page("pages/track.py", title=t("nav.track")),
+        # Opened from "View profile" buttons, so it is not listed in the menu
+        st.Page("pages/profile.py", title=t("nav.profile"), visibility="hidden"),
     ],
     t("nav.professionals"): [
         st.Page("pages/portal.py", title=t("nav.portal")),

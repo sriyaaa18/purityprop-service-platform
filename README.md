@@ -20,7 +20,8 @@ update their status.
 |---|---|
 | Directory of 8–12 records with source + date checked, demo labelled | **11 real Chennai records** in `data/real_professionals.csv` (log: `docs/DATA_SOURCES.md`); 8 labelled DEMO records |
 | Add / update records form | **Manage directory** |
-| Search & filter by category and area | **Find professionals** |
+| Search & filter by category and area | **Find professionals** (short result cards) |
+| Open one profile: name, services, areas, public contact/website, source and date checked | **View profile** → profile page (`pages/profile.py`) |
 | Service request form (service, date/time, area, notes) | **Request a service** |
 | Pick an open slot *or* suggest a preferred time | **Request a service**; slots managed in **Professional portal → My availability** |
 | Statuses Requested / Confirmed / Rescheduled / Cancelled | `core/booking.py` |
@@ -30,9 +31,9 @@ update their status.
 
 **Beyond the brief**
 
-- **Smart match** – describe your need in words; professionals are ranked by a transparent score
-  (area fit 50%, TF-IDF text similarity 40%, source freshness 10%) with the reasons shown.
-  No invented ratings.
+- **Smart match** – describe your need in words; professionals are ranked behind the scenes
+  (area fit 50%, TF-IDF text similarity 40%, source freshness 10%) and shown best match first, with
+  a "Best match" tag and plain-language reasons – no numeric score, like redBus. No invented ratings.
 - **Market gap analytics** – every search is logged as a demand signal. Supply vs demand per
   category × area (heatmap + gap index), TF-IDF detection of **unmet needs**, plain-English
   recommendations and a downloadable analyst report. Demo traffic is flagged `is_simulated` and
@@ -74,7 +75,7 @@ python -m pytest -v
 ```
 app.py                     entry point: router, sidebar, styling
 pages/                     one file per screen
-  home.py  find.py  match.py  request.py  track.py          customer side
+  home.py  find.py  profile.py  match.py  request.py  track.py   customer side
   portal.py  manage.py                                       professional side
   insights.py  market_gaps.py                                business side
 core/db.py                 SQLite schema, directory CRUD, search, search log

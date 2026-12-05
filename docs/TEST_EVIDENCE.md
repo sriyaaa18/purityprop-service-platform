@@ -51,7 +51,7 @@ tests/test_texts.py::test_no_empty_text PASSED                           [ 94%]
 tests/test_texts.py::test_all_categories_and_statuses_have_labels PASSED [ 97%]
 tests/test_texts.py::test_t_fills_placeholders_and_shows_unknown_keys PASSED [100%]
 
-============================== 36 passed in 1.36s ==============================
+============================== 36 passed in 1.67s ==============================
 ```
 
 ## 2. Manual test script
@@ -64,7 +64,8 @@ Run `streamlit run app.py`, do each step, and add screenshots to `docs/screensho
 | 2 | Find → Category "Builder / Contractor", Area "Tambaram" | Alayam Constructions shown | | |
 | 3 | Find → keyword that matches nothing | "No professionals match" message | | |
 | 4 | Find → turn on "Show demo" | DEMO profiles appear with orange badge | | |
-| 5 | Open a profile | Category, name, badge, areas, service chips, contact, source link, date checked, disclaimer | | |
+| 5 | Find → click **View profile** on any card | Profile page opens: name, category, all services, areas, labelled public contact, source link, date checked, check status, disclaimer, next open slots | | |
+| 5b | Profile → **Request service** | Request form opens with that professional already selected | | |
 | 6 | Request a service → pick a slot, fill name + contact → Submit | Ref code shown, "Request sent – NOT yet confirmed" | | |
 | 7 | Submit with name empty | Error, nothing saved | | |
 | 8 | Track my request → ref + contact | Status Requested, appointment "not confirmed yet" | | |
@@ -75,5 +76,5 @@ Run `streamlit run app.py`, do each step, and add screenshots to `docs/screensho
 | 13 | Track → Accept new time | Confirmed at the new time; timeline shows every change | | |
 | 14 | Track → Cancel | Cancelled; slot freed | | |
 | 15 | Manage directory → REAL record without source | Error: REAL records need a source | | |
-| 16 | Smart match → Property Lawyer, "title verification and patta transfer" | Matching lawyer ranked first with reasons | | |
+| 16 | Smart match → Architect, Adyar, "need house design and planning" | Invent Architects first with a Best match tag and reasons; no numeric score | | |
 | 17 | Market gaps → Generate simulated searches | Recommendations, heatmap, unmet needs, report download | | |

@@ -110,41 +110,70 @@ def chips(items) -> str:
     return "<div class='pp-chips'>" + "".join(f"<span class='pp-chip'>{escape(i)}</span>" for i in items) + "</div>"
 
 
-def show_profile(pro, show_contact=True):
-    """Profile card used in the directory and matching pages.
+def show_card(pro, max_services=3):
+    """Short summary card for search results: who they are, where, and a few services.
 
-    Business data is HTML-escaped before being placed in custom HTML.
+    The full details (contact, source, date checked) are on the profile page.
     """
     st.markdown(f"<div class='pp-cat'>{escape(cat(pro['category']))}</div>", unsafe_allow_html=True)
     st.markdown(f"#### {pro['name']}  {record_badge(pro)}")
     st.markdown(f"**{t('profile.areas')}:** {pro['areas_served']}")
-    st.markdown(chips(db.split_list(pro["services_offered"])), unsafe_allow_html=True)
-    if show_contact:
-        parts = []
-        if pro["phone"]:
-            parts.append(pro["phone"])
-        if pro["email"]:
-            parts.append(pro["email"])
-        if pro["website"]:
-            parts.append(f"[{pro['website']}]({pro['website']})")
-        if pro["address"]:
-            parts.append(pro["address"])
-        st.markdown(f"**{t('profile.contact')}:** " + ("  \n".join(parts) if parts else f"_{t('profile.not_listed')}_"))
-    source = pro["source"] or t("common.none")
-    if source.startswith("http"):
-        source = f"<a href='{escape(source)}' target='_blank'>{escape(source[:60])}{'…' if len(source) > 60 else ''}</a>"
-    else:
-        source = escape(source)
-    st.markdown(
-        f"<div class='pp-meta'>{t('profile.source')}: {source} · {t('profile.checked')}: "
-        f"{escape(pro['date_checked'] or t('common.none'))}<br>{escape(t('profile.disclaimer'))}</div>",
-        unsafe_allow_html=True,
-    )
+    services = db.split_list(pro["services_offered"])
+    shown = services[:max_services]
+    if len(services) > max_services:
+        shown.append(t("profile.more_services", n=len(services) - max_services))
+    st.markdown(chips(shown), unsafe_allow_html=True)
+
+
+def show_profile(pro):
+    """Full profile: name, services, areas, public contact/website, source and date checked.
+
+    Business data is HTML-escaped before being placed in custom HTML.
+    """
+    st.markdown(f"<div class='pp-cat'>{escape(cat(pro['category']))}</div>", unsafe_allow_html=True)
+    st.markdown(f"## {pro['name']}  {record_badge(pro)}")
+
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        st.markdown(f"**{t('profile.services')}**")
+        st.markdown(chips(db.split_list(pro["services_offered"])), unsafe_allow_html=True)
+        st.markdown(f"**{t('profile.areas')}:** {pro['areas_served']}")
+
+    with right, st.container(border=True):
+        # Public contact: only what the business published (or agreed to share)
+        st.markdown(f"**{t('profile.contact')}**")
+        rows = [
+            (t("profile.phone"), pro["phone"]),
+            (t("profile.email"), pro["email"]),
+            (t("profile.website"), f"[{pro['website']}]({pro['website']})" if pro["website"] else None),
+            (t("profile.address"), pro["address"]),
+        ]
+        shown = [f"{label}: {value}" for label, value in rows if value]
+        st.markdown("  \n".join(shown) if shown else f"_{t('profile.not_listed')}_")
+
+    # Where the information came from, and when it was last checked
+    with st.container(border=True):
+        st.markdown(f"**{t('profile.source_title')}**")
+        source = pro["source"] or t("common.none")
+        if source.startswith("http"):
+            source = f"[{source}]({source})"
+        st.markdown(
+            f"{t('profile.source')}: {source}  \n"
+            f"{t('profile.checked')}: {pro['date_checked'] or t('common.none')}  \n"
+            f"{t('manage.check_status')}: {pro['check_status']}"
+        )
+        st.caption(t("profile.disclaimer"))
 
 
 def show_status_for_user(name: str):
     msg = t(f"status_msg.{name}")
     {"Confirmed": st.success, "Cancelled": st.error, "Rescheduled": st.info}.get(name, st.warning)(msg)
+
+
+def go_profile(pro_id: int):
+    """Open one professional's profile page (the id is also put in the URL)."""
+    st.session_state["profile_id"] = pro_id
+    st.switch_page("pages/profile.py", query_params={"id": pro_id})
 
 
 def go_request(pro_id: int):

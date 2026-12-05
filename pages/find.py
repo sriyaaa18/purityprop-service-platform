@@ -2,7 +2,7 @@ import streamlit as st
 
 from core import db
 from texts import cat, t
-from ui_common import get_conn, go_request, show_profile
+from ui_common import get_conn, go_profile, show_card
 
 conn = get_conn()
 st.title(t("find.title"))
@@ -37,6 +37,6 @@ if not results:
 cols = st.columns(2)
 for i, pro in enumerate(results):
     with cols[i % 2].container(border=True):
-        show_profile(pro)
-        if st.button(t("common.request_btn"), key=f"req_{pro['id']}", type="primary"):
-            go_request(pro["id"])
+        show_card(pro)
+        if st.button(t("common.view_profile"), key=f"view_{pro['id']}", type="primary"):
+            go_profile(pro["id"])

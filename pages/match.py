@@ -1,9 +1,9 @@
 import streamlit as st
 
 from core import db
-from core.matching import WEIGHTS, rank_professionals
+from core.matching import rank_professionals
 from texts import cat, t
-from ui_common import get_conn, go_request, show_profile
+from ui_common import get_conn, go_profile, go_request, show_card
 
 conn = get_conn()
 st.title(t("match.title"))
@@ -30,8 +30,6 @@ def reasons(r, area):
     out = [t("match.serves", area=area) if r["area_fit"] else t("match.not_serves", area=area)]
     if r["matched_terms"]:
         out.append(t("match.matches", terms=", ".join(r["matched_terms"])))
-    elif r["service_fit"]:
-        out.append(t("match.similarity", pct=f"{r['service_fit']:.0%}"))
     out.append(t("match.demo") if pro["record_type"] == "DEMO" else t("match.checked", date=pro["date_checked"]))
     return out
 
@@ -40,21 +38,20 @@ results = st.session_state.get("match_results")
 if results is not None:
     if not results:
         st.info(t("match.none"))
+    else:
+        st.markdown(t("match.found", n=len(results)))
     for rank, r in enumerate(results, 1):
+        pro = r["professional"]
         with st.container(border=True):
-            left, right = st.columns([3, 1.2])
+            left, right = st.columns([3, 1])
             with left:
-                show_profile(r["professional"], show_contact=False)
-            with right:
-                st.metric(f"#{rank} · {t('match.score')}", f"{r['score']:.0f}/100")
-                st.progress(min(r["score"] / 100, 1.0))
+                if rank == 1 and r["area_fit"]:
+                    st.markdown(f":blue-badge[{t('match.best')}]")
+                show_card(pro)
                 for line in reasons(r, st.session_state.get("match_area", area)):
                     st.markdown(f"- {line}")
-                with st.popover(t("match.how")):
-                    st.write(
-                        f"{t('match.f_area')} {r['area_fit']:.0%} × {WEIGHTS['area']:.0%}  \n"
-                        f"{t('match.f_service')} {r['service_fit']:.0%} × {WEIGHTS['service']:.0%}  \n"
-                        f"{t('match.f_fresh')} {r['freshness']:.0%} × {WEIGHTS['freshness']:.0%}"
-                    )
-                if st.button(t("common.request_btn"), key=f"m_{r['professional']['id']}", type="primary"):
-                    go_request(r["professional"]["id"])
+            with right:
+                if st.button(t("common.view_profile"), key=f"mv_{pro['id']}", width="stretch"):
+                    go_profile(pro["id"])
+                if st.button(t("common.request_btn"), key=f"m_{pro['id']}", type="primary", width="stretch"):
+                    go_request(pro["id"])
